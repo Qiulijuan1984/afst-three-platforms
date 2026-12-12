@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MK-AFST 真菌快速药敏检测平台</title>
+<script src="/static/vendor/echarts.min.js"></script>
+<script>if (typeof echarts === "undefined") document.write('<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"><\/script>');</script>
+<style>
+:root{
+  --bg:#0e1726; --panel:#16233a; --panel2:#1c2d49; --line:#263c5e;
+  --txt:#dce7f5; --sub:#8fa8c8; --acc:#3ddc97; --warn:#ffb454; --err:#ff6b6b;
+  --blue:#4da3ff; --violet:#a78bfa;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+body{background:var(--bg); color:var(--txt);
+     font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif; min-height:100vh;}
+header{display:flex; align-items:center; gap:14px; padding:14px 26px;
+       background:linear-gradient(90deg,#101d33,#132745); border-bottom:1px solid var(--line);}
+header .logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#3ddc97,#4da3ff);
+             display:flex;align-items:center;justify-content:center;font-weight:800;color:#0b1524;font-size:15px;}
+header h1{font-size:18px; font-weight:600;}
+header .tag{font-size:11px;color:var(--sub);border:1px solid var(--line);padding:3px 10px;border-radius:20px;}
+nav{display:flex; gap:6px; padding:10px 26px; border-bottom:1px solid var(--line); background:#0f1a2e;}
+nav button{background:none;border:1px solid transparent;color:var(--sub);padding:8px 18px;border-radius:8px;
+           cursor:pointer;font-size:14px;}
+nav button.active{color:var(--txt);background:var(--panel);border-color:var(--line);}
+nav button:hover{color:var(--txt);}
+main{padding:22px 26px; max-width:1280px; margin:0 auto;}
+.page{display:none;} .page.active{display:block;}
+h2{font-size:16px;margin-bottom:14px;color:var(--txt);}
+h3{font-size:13.5px;margin:14px 0 8px;color:var(--sub);font-weight:600;}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+label{display:block;font-size:12.5px;color:var(--sub);margin:10px 0 4px;}
+select,input{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--txt);
+            border-radius:8px;padding:9px 10px;font-size:14px;}
+input[type=checkbox]{width:auto;}
+.btn{background:linear-gradient(135deg,#2ec98c,#3ddc97);border:none;color:#06281a;font-weight:700;
+     padding:11px 22px;border-radius:9px;cursor:pointer;font-size:14px;margin-top:16px;width:100%;}
+.btn:disabled{opacity:.5;cursor:not-allowed;}
+.btn.small{width:auto;padding:7px 14px;font-size:13px;margin-top:0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{color:var(--sub);text-align:left;font-weight:600;padding:9px 10px;border-bottom:1px solid var(--line);}
+td{padding:9px 10px;border-bottom:1px solid rgba(38,60,94,.45);}
+tr:hover td{background:rgba(77,163,255,.05);}
+.badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:600;}
+.bS{background:rgba(61,220,151,.16);color:var(--acc);}
+.bR{background:rgba(255,107,107,.16);color:var(--err);}
+.bI,.bSDD{background:rgba(255,180,84,.16);color:var(--warn);}
+.bN{background:rgba(143,168,200,.16);color:var(--sub);}
+.bH{background:rgba(77,163,255,.16);color:var(--blue);}
+.stat{ text-align:center; padding:16px;}
+.stat .v{font-size:26px;font-weight:700;}
+.stat .k{font-size:12px;color:var(--sub);margin-top:4px;}
+#progress{display:none;margin-top:14px;}
+.bar{height:8px;background:var(--panel2);border-radius:6px;overflow:hidden;}
+.bar div{height:100%;width:0%;background:linear-gradient(90deg,#4da3ff,#3ddc97);transition:width .5s;}
+.muted{color:var(--sub);font-size:12.5px;}
+.rule{padding:6px 0 6px 14px;border-left:2px solid var(--acc);margin:6px 0;font-size:13px;}
+.chart{width:100%;height:320px;}
+.chart.tall{height:420px;}
+.mech-title{font-size:22px;font-weight:700;}
+.mech-conf{font-size:13px;margin-left:10px;padding:3px 12px;border-radius:12px;}
+select#sampleSel{margin-bottom:6px;}
+.kv{display:flex;justify-content:space-between;padding:7px 4px;border-bottom:1px dashed rgba(38,60,94,.6);font-size:13px;}
+.kv span:first-child{color:var(--sub);}
+footer{padding:16px 26px;color:var(--sub);font-size:12px;border-top:1px solid var(--line);margin-top:10px;}
+.ok{color:var(--acc)} .no{color:var(--err)}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">MK</div>
+  <h1>MK-AFST 真菌快速药敏检测平台</h1>
+  <span class="tag">科研原型 · 数字孪生</span>
+  <span class="tag">单细胞形态动力学 · 4h药敏 · 耐药机制识别</span>
+  <span class="tag" style="color:var(--warn)">科研原型 · 仿真数据</span>
+</header>
+
+<nav>
+  <button data-p="new" class="active">🧪 新检测</button>
+  <button data-p="report">📋 报告查看</button>
+  <button data-p="dash">📊 Stewardship 看板</button>
+  <button data-p="lake">🗄️ 数据湖</button>
+  <button data-p="lit">📚 文献图像库</button>
+</nav>
+
+<main>
+<!-- ============ 新检测 ============ -->
+<section id="page-new" class="page active">
+  <div class="grid2">
+    <div class="card">
+      <h2>提交检测样本</h2>
+      <p class="muted">仿真模式：选择菌株耐药机制（=数字孪生标本），平台运行完整管线
+        （31微室 → 4h时序成像 → 分割/追踪 → 形态动力学 → MIC/机制 → PK/PD），约 40-90 秒。</p>
+      <div class="grid2">
+        <div><label>耐药机制（仿真真值）</label>
+          <select id="mechanism">
+            <option value="ERG11_mut">ERG11 突变（氟康唑耐药）</option>
+            <option value="efflux_CDR">外排泵过表达（CDR）</option>
+            <option value="ERG11_overexp">ERG11 过表达（低水平）</option>
+            <option value="FKS_mut">FKS 突变（棘白菌素耐药）</option>
+            <option value="MDR">多重耐药 MDR</option>
+            <option value="WT">野生型 WT</option>
+          </select></div>
+        <div><label>菌种（决定折点表）</label>
+          <select id="species"><option value="C_albicans">白色念珠菌</option>
+            <option value="C_auris">耳念珠菌（CDC暂定折点）</option></select></div>
+      </div>
+      <div class="grid3">
+        <div><label>体重 kg</label><input id="weight" type="number" value="70" min="30" max="150"></div>
+        <div><label>肌酐清除率 mL/min</label><input id="crcl" type="number" value="90" min="10" max="200"></div>
+        <div><label>随机种子</label><input id="seed" type="number" value="42"></div>
+      </div>
+      <label style="margin-top:12px"><input type="checkbox" id="crit"> 危重患者（氟康唑 AUC/MIC 靶 25 → 100）</label>
+      <button class="btn" id="submitBtn">▶ 开始检测</button>
+      <div id="progress">
+        <div class="bar"><div id="barFill"></div></div>
+        <p class="muted" id="progText" style="margin-top:8px">排队中…</p>
+      </div>
+    </div>
+    <div class="card">
+      <h2>平台能力（对应课题六层架构）</h2>
+      <table>
+        <tr><td>L1 产生层</td><td>微流控卡匣布局 + 时序明场成像（软件接口 / 硬件草案，待确认）</td></tr>
+        <tr><td>L2 数据层</td><td>每次检测自动入 SQLite 多模态数据湖</td></tr>
+        <tr><td>L3 模型层</td><td>分割/追踪/形态动力学签名/MIC双通道/机制分类/不确定性</td></tr>
+        <tr><td>L4 决策层</td><td>CLSI折点解释 + PK/PD 研究演示</td></tr>
+        <tr><td>L5 应用层</td><td>本平台：检测台 / 报告 / 曲线 / stewardship 看板</td></tr>
+      </table>
+      <h3>最终仿真核验（18株；非临床性能）</h3>
+      <div class="grid3">
+        <div class="card stat"><div class="v">83.3%</div><div class="k">机制识别 15/18</div></div>
+        <div class="card stat"><div class="v ok">98.1%</div><div class="k">MIC EA 53/54</div></div>
+        <div class="card stat"><div class="v ok">48/48</div><div class="k">两小时一致（可定量项）</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 报告 ============ -->
+<section id="page-report" class="page">
+  <div class="card">
+    <h2>选择样本</h2>
+    <div style="display:flex;gap:10px;align-items:center">
+      <select id="sampleSel" style="flex:1"></select>
+      <button class="btn small" onclick="loadReport()">加载</button>
+      <button class="btn small" style="background:var(--panel2);color:var(--txt)" onclick="refreshSamples()">↻ 刷新列表</button>
+    </div>
+  </div>
+  <div id="reportBody"></div>
+</section>
+
+<!-- ============ 看板 ============ -->
+<section id="page-dash" class="page">
+  <div class="grid3" id="statCards"></div>
+  <div class="grid2">
+    <div class="card"><h2>耐药机制分布与识别混淆</h2><div id="mechChart" class="chart"></div></div>
+    <div class="card"><h2>各药物耐药(R)率</h2><div id="rChart" class="chart"></div></div>
+  </div>
+  <div class="card"><h2>MIC 基本一致率 EA（按药物，±1稀释度）</h2><div id="eaChart" class="chart"></div></div>
+</section>
+
+<!-- ============ 数据湖 ============ -->
+<section id="page-lake" class="page">
+  <div class="card">
+    <h2>数据湖 · mic_results（最近检测）</h2>
+    <p class="muted">完整库位于 runs/afst_lake.db（SQLite），表：samples / chambers / chamber_features /
+      tracks / mic_results / mechanism_results / genomic / clinical_meta / outcomes</p>
+    <table id="lakeTable"><thead><tr>
+      <th>样本</th><th>药物</th><th>MIC</th><th>解释</th><th>2h早期</th><th>复核</th><th>真值</th><th>EA</th>
+    </tr></thead><tbody></tbody></table>
+  </div>
+</section>
+</main>
+
+<!-- ============ 文献图像库 ============ -->
+<section id="page-lit" class="page">
+  <div class="card">
+    <h2>文献图像库 <span class="muted" id="litTotal"></span></h2>
+    <p class="muted">公开发表文献的图像，按药物处理自动分类（本地PDF + PMC开放获取）。
+    点击图片放大查看图注与出处；CC许可图引用时须标注DOI。</p>
+    <div id="litChips" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"></div>
+  </div>
+  <div class="card"><div id="litGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px"></div></div>
+  <div id="litLightbox" style="display:none;position:fixed;inset:0;background:rgba(5,10,20,.92);z-index:99;overflow:auto;padding:40px" onclick="this.style.display='none'">
+    <div style="max-width:1000px;margin:0 auto" onclick="event.stopPropagation()">
+      <img id="litBig" style="width:100%;border-radius:10px;background:#fff" src="">
+      <div class="card" style="margin-top:12px"><p id="litMeta" class="muted"></p></div>
+      <p class="muted" style="margin-top:8px">点击空白处关闭</p>
+    </div>
+  </div>
+</section>
+
+<footer>MK-AFST v0.1 平台原型 · 后端 FastAPI · 检测管线见 SYSTEM_DESIGN.md · 输出为仿真数据，不可用于临床决策</footer>
+
+<script>
+const $ = s => document.querySelector(s);
+const DRUG_ZH = {fluconazole:"氟康唑", micafungin:"米卡芬净", amphotericin_b:"两性霉素B"};
+const MECH_ZH = {WT:"野生型", ERG11_mut:"ERG11突变", ERG11_overexp:"ERG11过表达",
+                 efflux_CDR:"外排泵CDR", FKS_mut:"FKS突变", MDR:"多重耐药"};
+
+/* ---------- 导航 ---------- */
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.remove("active"));
+  document.querySelectorAll(".page").forEach(x => x.classList.remove("active"));
+  b.classList.add("active"); $("#page-" + b.dataset.p).classList.add("active");
+  if (b.dataset.p === "report") refreshSamples();
+  if (b.dataset.p === "dash") loadStats();
+  if (b.dataset.p === "lake") loadLake();
+  if (b.dataset.p === "lit") loadLit();
+});
+
+/* ---------- 文献图像库 ---------- */
+let litData = null, litFilter = "all";
+async function loadLit(){
+  if (!litData){
+    litData = await fetch("/api/litlib").then(r => r.json());
+    const chips = [`<button class="btn small" style="margin:0" data-cat="all" onclick="litSetFilter('all')">全部 ${litData.total}</button>`];
+    const ZH = {fluconazole:"氟康唑/唑类", echinocandin:"棘白菌素", amphotericin_b:"两性霉素",
+      control:"对照", beta_lactam:"β-内酰胺", fluoroquinolone:"氟喹诺酮", aminoglycoside:"氨基糖苷",
+      macrolide:"大环内酯", rifamycin:"利福霉素", polymyxin:"多粘菌素", multi_drug:"多药", unknown:"未分类"};
+    for (const [c, n] of Object.entries(litData.categories))
+      chips.push(`<button class="btn small" style="margin:0;background:var(--panel2);color:var(--txt)" data-cat="${c}" onclick="litSetFilter('${c}')">${ZH[c]||c} ${n}</button>`);
+    $("#litChips").innerHTML = chips.join("");
+    $("#litTotal").textContent = `（共 ${litData.total} 张）`;
+  }
+  renderLit();
+}
+function litSetFilter(c){ litFilter = c;
+  document.querySelectorAll("#litChips button").forEach(b=>{
+    const on = b.dataset.cat === c;
+    b.style.background = on ? "linear-gradient(135deg,#2ec98c,#3ddc97)" : "var(--panel2)";
+    b.style.color = on ? "#06281a" : "var(--txt)";
+  });
+  renderLit();
+}
+function renderLit(){
+  const ZH = {fluconazole:"氟康唑/唑类", echinocandin:"棘白菌素", amphotericin_b:"两性霉素",
+    control:"对照", beta_lactam:"β-内酰胺", fluoroquinolone:"氟喹诺酮", aminoglycoside:"氨基糖苷",
+    macrolide:"大环内酯", multi_drug:"多药", unknown:"未分类"};
+  const items = litFilter === "all" ? litData.items : litData.items.filter(i => i.category === litFilter);
+  $("#litGrid").innerHTML = items.slice(0, 400).map(i => `
+    <div style="cursor:pointer;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel2)"
+         onclick='litShow(${JSON.stringify(i).replace(/'/g,"&#39;")})'>
+      <img src="${i.path}" loading="lazy" style="width:100%;height:150px;object-fit:cover;display:block;background:#0a1220">
+      <div style="padding:6px 8px;font-size:11.5px">
+        <span class="badge bH">${ZH[i.category]||i.category}</span>
+        <span class="muted" style="margin-left:4px">${i.source||""}</span>
+      </div>
+    </div>`).join("");
+}
+function litShow(i){
+  $("#litBig").src = i.path;
+  $("#litMeta").innerHTML =
+    `<b>${i.category}</b>${i.drugs ? " ｜ 药物: " + i.drugs : ""}${i.tags ? " ｜ 标签: " + i.tags : ""}<br>` +
+    `图注: ${i.caption || "—"}<br>出处: ${i.journal || ""} ${i.source} ${i.doi ? "DOI: " + i.doi : ""}`;
+  $("#litLightbox").style.display = "block";
+}
+
+/* ---------- 新检测 ---------- */
+let pollTimer = null;
+$("#submitBtn").onclick = async () => {
+  const body = {
+    mechanism: $("#mechanism").value, species: $("#species").value,
+    seed: +$("#seed").value, weight_kg: +$("#weight").value,
+    crcl: +$("#crcl").value, critically_ill: $("#crit").checked,
+  };
+  $("#submitBtn").disabled = true; $("#progress").style.display = "block";
+  const r = await fetch("/api/assays", {method:"POST", headers:{"Content-Type":"application/json"},
+                                        body: JSON.stringify(body)}).then(r => r.json());
+  pollTimer = setInterval(() => poll(r.sample_id), 1500);
+};
+async function poll(sid){
+  const s = await fetch(`/api/assays/${sid}/status`).then(r => r.json());
+  const pct = Math.min(95, (s.elapsed||0) / 75 * 100);
+  $("#barFill").style.width = pct + "%";
+  $("#progText").textContent = `样本 ${sid} · 运行中 ${Math.round(s.elapsed||0)}s（仿真31微室全管线）`;
+  if (s.status === "done"){
+    clearInterval(pollTimer); $("#barFill").style.width = "100%";
+    $("#progText").innerHTML = `<span class="ok">✔ 完成</span> · 正在打开报告…`;
+    $("#submitBtn").disabled = false;
+    setTimeout(() => { document.querySelector('nav button[data-p="report"]').click();
+                      refreshSamples(sid); }, 800);
+  } else if (s.status === "error"){
+    clearInterval(pollTimer); $("#progText").innerHTML = `<span class="no">✘ 失败：${s.error}</span>`;
+    $("#submitBtn").disabled = false;
+  }
+}
+
+/* ---------- 样本列表 ---------- */
+async function refreshSamples(preselect){
+  const d = await fetch("/api/assays").then(r => r.json());
+  const sel = $("#sampleSel"); sel.innerHTML = "";
+  d.items.forEach(it => {
+    const o = document.createElement("option");
+    o.value = it.sample_id;
+    o.textContent = `${it.sample_id} · ${it.species} · ${MECH_ZH[it.mechanism_pred]||it.mechanism_pred}(${it.confidence})`;
+    sel.appendChild(o);
+  });
+  if (preselect) sel.value = preselect;
+  if (sel.value) loadReport();
+}
+
+/* ---------- 报告渲染 ---------- */
+let growthChart = null, inhibChart = null;
+async function loadReport(){
+  const sid = $("#sampleSel").value; if (!sid) return;
+  const d = await fetch(`/api/assays/${sid}`).then(r => r.json());
+  const rep = d.report;
+  const mech = rep.mechanism || {};
+  const confCls = mech.confidence === "high" ? "bS" : (mech.confidence === "medium" ? "bI" : "bR");
+  let html = `
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap">
+      <div><h2 style="margin:0">${sid}</h2>
+        <p class="muted">${rep.species} · ${rep.generated_at} · 检测时长 4h（免标记明场时序形态动力学）</p></div>
+      ${rep.ground_truth ? `<p class="muted">仿真真值：<b>${MECH_ZH[rep.ground_truth.mechanism]||rep.ground_truth.mechanism}</b>
+        ${mech.prediction === rep.ground_truth.mechanism ? '<span class="ok">√ 识别正确</span>' : '<span class="no">× 识别错误</span>'}</p>` : ""}
+    </div>
+    <h3>药敏结果（MIC µg/mL）</h3>
+    <table><thead><tr><th>药物</th><th>2h早期</th><th>4h MIC</th><th>解释</th><th>置信</th><th>复核</th><th>log2偏差</th></tr></thead><tbody>`;
+  for (const [drug, v] of Object.entries(rep.drugs)){
+    const it = v.interpretation;
+    const cls = it==="S"?"bS":(it==="R"?"bR":(it==="NoCall"||it==="NoBP"?"bN":"bI"));
+    const dev = rep.ground_truth && rep.ground_truth.mic_eval && rep.ground_truth.mic_eval[drug]
+      ? rep.ground_truth.mic_eval[drug].log2_dev : undefined;
+    const devCls = dev===undefined ? "bN" : (Math.abs(dev)<=1 ? "bS" : "bR");
+    html += `<tr><td><b>${DRUG_ZH[drug]||drug}</b></td>
+      <td>${v.mic_early_2h ? v.mic_early_2h+"":"—"}</td>
+      <td><b>${v.mic ? v.mic : "&gt;上限"}</b></td>
+      <td><span class="badge ${cls}">${it}</span></td>
+      <td>${(v.uq&&v.uq.confidence)=="review"?'<span class="badge bI">review</span>':'<span class="badge bS">high</span>'}</td>
+      <td>${v.review||((v.uq||{}).review) ? '<span class="badge bR">需复核</span>' : '<span class="badge bS">否</span>'}</td>
+      <td>${dev===undefined ? "—" : `<span class="badge ${devCls}">${dev>=0?"+":""}${dev.toFixed(1)}</span>`}</td></tr>`;
+  }
+  html += `</tbody></table></div>
+
+  <div class="grid2">
+  <div class="card"><h3>耐药机制识别</h3>
+    <p><span class="mech-title">${MECH_ZH[mech.prediction]||mech.prediction}</span>
+       <span class="mech-conf badge ${confCls}">${mech.confidence}</span></p>
+    <div style="margin-top:10px">`;
+  const top = Object.entries(mech.proba||{}).slice(0,3);
+  top.forEach(([k,v]) => {
+    html += `<div class="kv"><span>${MECH_ZH[k]||k}</span><span>${(v*100).toFixed(0)}%</span></div>`;
+  });
+  html += `</div><h3>判读依据（可解释规则）</h3>`;
+  (mech.rules||[]).forEach(r => html += `<div class="rule">${r}</div>`);
+  if (mech.needs_review) html += `<p class="muted" style="color:var(--warn)">⚠ 触发人工复核</p>`;
+  html += `</div><div class="card"><h3>PK/PD 给药建议（研究演示，医师终审）</h3>`;
+  for (const [drug, pk] of Object.entries(rep.pkpd||{})){
+    html += `<div class="kv"><span>${DRUG_ZH[drug]||drug} 建议</span><span>${pk.primary}</span></div>`;
+  }
+  html += `</div></div>
+
+  <div class="card"><h3>生长曲线（对照 vs 各药物浓度）</h3><div id="growthChart" class="chart tall"></div></div>
+  <div class="card"><h3>抑制率-浓度响应（MIC 判读依据，虚线=50%阈值）</h3><div id="inhibChart" class="chart"></div></div>`;
+
+  $("#reportBody").innerHTML = html;
+
+  drawGrowth(d.curves); drawInhib(rep, d.curves);
+}
+
+function drawGrowth(curves){
+  const el = $("#growthChart"); if (!el || !window.echarts) return;
+  if (growthChart) growthChart.dispose();
+  growthChart = echarts.init(el);
+  const drugColors = {control:"#8fa8c8", fluconazole:"#4da3ff", micafungin:"#3ddc97", amphotericin_b:"#a78bfa"};
+  const series = [];
+  curves.filter(c => c.drug === "control").forEach(c => {
+    series.push({name:"对照", type:"line", data:c.counts, symbol:"none", lineStyle:{width:3,color:drugColors.control}});
+  });
+  for (const drug of ["fluconazole","micafungin","amphotericin_b"]){
+    curves.filter(c => c.drug === drug && (c.conc >= ({fluconazole:2,micafungin:0.06,amphotericin_b:0.5})[drug]))
+      .forEach(c => {
+        series.push({name:`${DRUG_ZH[drug]} ${c.conc}`, type:"line", data:c.counts, symbol:"none",
+                     lineStyle:{width:1.4, opacity:.9, color:drugColors[drug]}});
+      });
+  }
+  growthChart.setOption({
+    backgroundColor:"transparent", grid:{left:50,right:20,top:40,bottom:40},
+    tooltip:{trigger:"axis"}, legend:{type:"scroll",top:0,textStyle:{color:"#8fa8c8",fontSize:11}},
+    xAxis:{name:"时间(×15min)",type:"category",axisLine:{lineStyle:{color:"#263c5e"}},axisLabel:{color:"#8fa8c8"}},
+    yAxis:{name:"活细胞数",type:"value",splitLine:{lineStyle:{color:"rgba(38,60,94,.4)"}},axisLabel:{color:"#8fa8c8"}},
+    series,
+  });
+}
+
+function drawInhib(rep, curves){
+  const el = $("#inhibChart"); if (!el || !window.echarts) return;
+  if (inhibChart) inhibChart.dispose();
+  inhibChart = echarts.init(el);
+  const colors = {fluconazole:"#4da3ff", micafungin:"#3ddc97", amphotericin_b:"#a78bfa"};
+  const series = [];
+  for (const [drug, v] of Object.entries(rep.drugs)){
+    const xs = v.ladder || [], ys = v.inhibition || [];
+    series.push({name:DRUG_ZH[drug]||drug, type:"line", smooth:true,
+                 data:xs.map((x,i)=>[Math.log2(x), ys[i]]),
+                 lineStyle:{width:2.5,color:colors[drug]}, itemStyle:{color:colors[drug]}});
+  }
+  series.push({name:"50%阈值", type:"line", data:[[-10,.5],[10,.5]],
+               lineStyle:{type:"dashed",color:"#ffb454",width:1.5}, itemStyle:{color:"#ffb454"}, symbol:"none"});
+  inhibChart.setOption({
+    backgroundColor:"transparent", grid:{left:50,right:20,top:40,bottom:45},
+    tooltip:{trigger:"axis", formatter:p=>{
+      const pt=p[0]; return `log2(浓度)=${pt.value[0]}<br>`+p.map(x=>`${x.marker}${x.seriesName}: ${(x.value[1]*100).toFixed(0)}%`).join("<br>");}},
+    legend:{top:0,textStyle:{color:"#8fa8c8"}},
+    xAxis:{name:"log2 浓度",type:"value",axisLine:{lineStyle:{color:"#263c5e"}},axisLabel:{color:"#8fa8c8"}},
+    yAxis:{name:"抑制率",min:-0.2,max:1,axisLabel:{formatter:v=>(v*100)+"%",color:"#8fa8c8"},
+           splitLine:{lineStyle:{color:"rgba(38,60,94,.4)"}}},
+    series,
+  });
+}
+
+/* ---------- 看板 ---------- */
+async function loadStats(){
+  const s = await fetch("/api/stats").then(r => r.json());
+  $("#statCards").innerHTML = `
+    <div class="card stat"><div class="v">${s.n_samples}</div><div class="k">累计检测样本</div></div>
+    <div class="card stat"><div class="v ok">${(s.mechanism_accuracy*100).toFixed(1)}%</div><div class="k">机制识别准确率（vs 仿真真值）</div></div>
+    <div class="card stat"><div class="v">${Object.values(s.r_rate||{}).length?Object.entries(s.r_rate).map(([d,v])=>`${DRUG_ZH[d]} ${(v*100).toFixed(0)}%`).join(" · "):"—"}</div><div class="k">各药耐药率 R</div></div>`;
+  // 混淆矩阵热力
+  const mechs = [...new Set([...Object.keys(s.mechanism_matrix||{}),
+    ...Object.values(s.mechanism_matrix||{}).flatMap(Object.keys)])];
+  const data = [];
+  Object.entries(s.mechanism_matrix||{}).forEach(([t,preds])=>{
+    Object.entries(preds).forEach(([p,n])=>data.push([mechs.indexOf(p), mechs.indexOf(t), n]));
+  });
+  mechChartSet(mechs, data);
+  // R率柱状
+  const rChart = echarts.init($("#rChart"));
+  const drugs = Object.keys(s.r_rate||{});
+  rChart.setOption({
+    backgroundColor:"transparent", grid:{left:50,right:20,top:30,bottom:40},
+    xAxis:{type:"category",data:drugs.map(d=>DRUG_ZH[d]||d),axisLabel:{color:"#8fa8c8"}},
+    yAxis:{max:1,axisLabel:{formatter:"{value}",color:"#8fa8c8"},splitLine:{lineStyle:{color:"rgba(38,60,94,.4)"}}},
+    series:[{type:"bar",data:drugs.map(d=>s.r_rate[d]),itemStyle:{color:"#ff6b6b",borderRadius:[6,6,0,0]},
+             label:{show:true,position:"top",formatter:p=>(p.value*100).toFixed(0)+"%",color:"#8fa8c8"}}],
+  });
+  // EA
+  const eaChart = echarts.init($("#eaChart"));
+  const eaDrugs = Object.keys(s.mic_ea_by_drug||{});
+  eaChart.setOption({
+    backgroundColor:"transparent", grid:{left:50,right:20,top:30,bottom:40},
+    xAxis:{type:"category",data:eaDrugs.map(d=>DRUG_ZH[d]||d),axisLabel:{color:"#8fa8c8"}},
+    yAxis:{max:1,axisLabel:{color:"#8fa8c8"},splitLine:{lineStyle:{color:"rgba(38,60,94,.4)"}}},
+    series:[{type:"bar",data:eaDrugs.map(d=>s.mic_ea_by_drug[d]),itemStyle:{color:"#3ddc97",borderRadius:[6,6,0,0]},
+             label:{show:true,position:"top",formatter:p=>(p.value*100).toFixed(0)+"%",color:"#8fa8c8"}}],
+  });
+}
+function mechChartSet(mechs, data){
+  const c = echarts.init($("#mechChart"));
+  c.setOption({
+    backgroundColor:"transparent", grid:{left:110,right:20,top:10,bottom:90},
+    tooltip:{position:"top", formatter:p=>`${MECH_ZH[mechs[p.value[1]]]||mechs[p.value[1]]} → ${MECH_ZH[mechs[p.value[0]]]||mechs[p.value[0]]}: ${p.value[2]}株`},
+    xAxis:{type:"category",data:mechs.map(m=>MECH_ZH[m]||m),axisLabel:{rotate:45,color:"#8fa8c8"},splitArea:{show:true,areaStyle:{color:["rgba(38,60,94,.15)","transparent"]}}},
+    yAxis:{type:"category",data:mechs.map(m=>MECH_ZH[m]||m),axisLabel:{color:"#8fa8c8"}},
+    visualMap:{min:0,max:Math.max(3,...data.map(d=>d[2])),calculable:true,orient:"horizontal",left:"center",bottom:0,
+               textStyle:{color:"#8fa8c8"},inRange:{color:["#16233a","#4da3ff"]}},
+    series:[{type:"heatmap",data,label:{show:true,color:"#dce7f5"}}],
+  });
+}
+
+/* ---------- 数据湖 ---------- */
+async function loadLake(){
+  const d = await fetch("/api/assays?limit=200").then(r=>r.json()).catch(()=>({items:[]}));
+  // 用各样本 report 的真值信息组合展示（简化：直接读 stats 无明细 → 改为逐样本取EA）
+  const rows = [];
+  for (const it of d.items.slice(0,12)){
+    const rep = await fetch(`/api/assays/${it.sample_id}`).then(r=>r.json()).catch(()=>null);
+    if (!rep) continue;
+    const gt = rep.report.ground_truth || {};
+    for (const [drug, v] of Object.entries(rep.report.drugs)){
+      const ev = (gt.mic_eval||{})[drug] || {};
+      rows.push(`<tr><td>${it.sample_id.slice(0,28)}</td><td>${DRUG_ZH[drug]||drug}</td>
+        <td>${v.mic ?? "&gt;上限"}</td><td>${v.interpretation}</td>
+        <td>${v.mic_early_2h ?? "—"}</td>
+        <td>${v.review?"是":"否"}</td><td>${gt.mic_truth ? gt.mic_truth[drug] : "—"}</td>
+        <td>${ev.ea===undefined?"—":(ev.ea?'<span class="ok">✔</span>':'<span class="no">✘</span>')}</td></tr>`);
+    }
+  }
+  $("#lakeTable tbody").innerHTML = rows.join("");
+}
+
+/* 初始化 */
+refreshSamples();
+</script>
+</body>
+</html>

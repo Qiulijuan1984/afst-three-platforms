@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>INSTR-DT · 仪器数字样机平台</title>
+<script src="/static/vendor/echarts.min.js"></script>
+<style>
+:root{--bg:#0d1a14;--panel:#13291f;--panel2:#1a3529;--line:#28503e;--txt:#e2f2ea;
+--sub:#8fc4ad;--acc:#2dd4a7;--warn:#ffb454;--blue:#4da3ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:"Segoe UI","Microsoft YaHei",sans-serif}
+header{display:flex;align-items:center;gap:14px;padding:14px 26px;
+background:linear-gradient(90deg,#0f231a,#173826);border-bottom:1px solid var(--line)}
+header .logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#2dd4a7,#4da3ff);
+display:flex;align-items:center;justify-content:center;font-weight:800;color:#04211a;font-size:13px}
+h1{font-size:18px}.tag{font-size:11px;color:var(--sub);border:1px solid var(--line);padding:3px 10px;border-radius:20px}
+nav{display:flex;gap:6px;padding:10px 26px;border-bottom:1px solid var(--line);background:#0e2018}
+nav button{background:none;border:1px solid transparent;color:var(--sub);padding:8px 16px;border-radius:8px;cursor:pointer;font-size:14px}
+nav button.active{color:var(--txt);background:var(--panel);border-color:var(--line)}
+main{padding:22px 26px;max-width:1240px;margin:0 auto}
+.page{display:none}.page.active{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+h2{font-size:16px;margin-bottom:10px}h3{font-size:13px;color:var(--sub);margin:10px 0 6px}
+label{display:block;font-size:12px;color:var(--sub);margin:8px 0 3px}
+input,select{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--txt);
+border-radius:8px;padding:7px 9px;font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.btn{background:linear-gradient(135deg,#2dd4a7,#4da3ff);border:none;color:#04211a;font-weight:700;
+padding:10px 20px;border-radius:9px;cursor:pointer;font-size:14px;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{color:var(--sub);text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+td{padding:8px;border-bottom:1px solid rgba(40,80,62,.5)}
+.big{font-size:30px;font-weight:800;color:var(--acc)}
+.chart{width:100%;height:300px}
+.muted{color:var(--sub);font-size:12.5px}
+.kv{display:flex;justify-content:space-between;padding:6px 4px;border-bottom:1px dashed rgba(40,80,62,.6);font-size:13px}
+.kv span:first-child{color:var(--sub)}
+.note{padding:8px 12px;border-left:2px solid var(--warn);margin:6px 0;font-size:12.5px;background:rgba(255,180,84,.06)}
+.badge{padding:2px 10px;border-radius:12px;font-size:12px;font-weight:600}
+.bG{background:rgba(45,212,167,.16);color:var(--acc)}.bY{background:rgba(255,180,84,.16);color:var(--warn)}
+footer{padding:14px 26px;color:var(--sub);font-size:12px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">DT</div>
+<h1>INSTR-DT 仪器数字样机平台</h1>
+<span class="tag">液滴物理 · 芯片布局 · 整机时序 · 采购追踪</span>
+<span class="tag" style="color:var(--warn)">三平台之三（配套 mk-afst:8000 / hm-afst:8001）</span>
+</header>
+<nav>
+<button data-p="drop" class="active">💧 液滴与压力计算器</button>
+<button data-p="chip">🔲 芯片布局与掩模参数</button>
+<button data-p="flow2">⏱️ 整机时序仿真</button>
+<button data-p="bom">🛒 P1采购追踪</button>
+</nav>
+<main>
+<!-- 液滴计算 -->
+<section id="page-drop" class="page active">
+<div class="grid2">
+<div class="card">
+<h2>阶梯乳化液滴估算（主方案）</h2>
+<div class="grid2">
+<div><label>阶梯深度 µm</label><input id="step_depth" type="number" value="60"></div>
+<div><label>尺寸系数（2.0–2.5，待标定）</label><input id="step_factor" type="number" value="2.2" step="0.1"></div>
+</div>
+<button class="btn" onclick="calcStep()">计算</button>
+<div id="stepOut"></div>
+</div>
+<div class="card">
+<h2>流动聚焦对比（备选方案）</h2>
+<div class="grid4">
+<div><label>出口宽µm</label><input id="ff_w" type="number" value="60"></div>
+<div><label>深度µm</label><input id="ff_h" type="number" value="60"></div>
+<div><label>水相µL/h</label><input id="ff_qd" type="number" value="40"></div>
+<div><label>油相µL/h</label><input id="ff_qc" type="number" value="160"></div>
+</div>
+<button class="btn" onclick="calcFF()">计算</button>
+<div id="ffOut"></div>
+</div>
+</div>
+<div class="grid2">
+<div class="card"><h3>压力→流量换算（矩形通道）</h3>
+<div class="grid4">
+<div><label>压力 mbar</label><input id="fl_p" type="number" value="50"></div>
+<div><label>通道长mm</label><input id="fl_l" type="number" value="30"></div>
+<div><label>宽µm</label><input id="fl_w" type="number" value="120"></div>
+<div><label>深µm</label><input id="fl_h" type="number" value="60"></div>
+</div>
+<label>流体相</label>
+<select id="fl_phase"><option value="RPMI">RPMI培养基</option>
+<option value="serum50">50%血清</option><option value="serum100">100%血清</option>
+<option value="HFE7500">HFE-7500油相</option></select>
+<button class="btn" onclick="calcFlow()">换算</button>
+<div id="flowOut"></div>
+</div>
+<div class="card"><h3>液滴尺寸 vs 流量比（流动聚焦）</h3><div id="curveChart" class="chart"></div></div>
+</div>
+<div class="card"><h3>泊松接种计算（目标每滴细胞数 → 需要菌液浓度）</h3>
+<div class="grid4">
+<div><label>目标细胞/滴</label><input id="po_n" type="number" value="20"></div>
+<div><label>液滴体积nL</label><input id="po_v" type="number" value="0.5" step="0.1"></div>
+</div>
+<button class="btn" onclick="calcPoisson()">计算</button>
+<div id="poOut"></div><div id="poChart" class="chart" style="height:240px"></div>
+</div>
+</section>
+<!-- 芯片 -->
+<section id="page-chip" class="page">
+<div class="grid2">
+<div class="card"><h2>锚定阵列布局（62位物理锚位；微室/复孔映射待确认）</h2><div id="chipCanvas" style="position:relative;background:var(--panel2);border-radius:8px;height:420px;overflow:hidden"></div>
+<p class="muted" id="chipStats" style="margin-top:8px"></p></div>
+<div class="card"><h2>掩模参数草案（代工前需硬件审核）</h2><table id="maskTable"></table>
+<h3>layout.json v2（DATA_SPEC 骨架；默认设计兼容性待确认）</h3>
+<button class="btn" onclick="downloadLayout()">下载 layout.json</button></div>
+</div>
+</section>
+<!-- 时序 -->
+<section id="page-flow2" class="page">
+<div class="card"><h2>整机工作流时序（样本进 → 报告出：名义 ≈ 4.2h）</h2><div id="ganttChart" class="chart" style="height:340px"></div><p id="timingNote" class="note"></p></div>
+</section>
+<!-- BOM -->
+<section id="page-bom" class="page">
+<div class="card"><h2>P1 采购追踪（海军军医大学核减版）</h2><div id="bomBody"></div></div>
+</section>
+</main>
+<footer>INSTR-DT v0.1 · 物理模型为工程近似，P1 实验数据到位后逐一标定 · 配套文档：《配套仪器设计方案》《P1采购清单》</footer>
+<script>
+const $=s=>document.querySelector(s);
+const showError=(selector,d)=>{if(d.detail){$(selector).innerHTML=`<div class="rule">参数错误：${d.detail}</div>`;return true;}return false;};
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+document.querySelectorAll("nav button,.page").forEach(x=>x.classList.remove("active"));
+b.classList.add("active");$("#page-"+b.dataset.p).classList.add("active");
+if(b.dataset.p==="chip")loadChip();if(b.dataset.p==="flow2")loadGantt();if(b.dataset.p==="bom")loadBom();});
+async function calcStep(){const d=await fetch(`/api/droplet/step?nozzle_depth=${$("#step_depth").value}&factor=${$("#step_factor").value}`).then(r=>r.json());
+if(showError("#stepOut",d))return;
+$("#stepOut").innerHTML=`<div class="big" style="margin-top:10px">Ø ${d.diameter_um} µm</div>
+<div class="kv"><span>液滴体积</span><span>${d.volume_nL} nL</span></div>
+<div class="kv"><span>生成方式</span><span>${d.regime}</span></div>
+${d.notes.map(n=>`<div class="note">${n}</div>`).join("")}`;}
+async function calcFF(){const d=await fetch(`/api/droplet/ff?orifice=${$("#ff_w").value}&depth=${$("#ff_h").value}&qd=${$("#ff_qd").value}&qc=${$("#ff_qc").value}`).then(r=>r.json());
+if(showError("#ffOut",d))return;
+$("#ffOut").innerHTML=`<div class="big" style="margin-top:10px">Ø ${d.diameter_um} µm</div>
+<div class="kv"><span>液滴体积</span><span>${d.volume_nL} nL</span></div>
+${d.notes.map(n=>`<div class="note">${n}</div>`).join("")}`;}
+async function calcFlow(){const r=await fetch("/api/flow",{method:"POST",headers:{"Content-Type":"application/json"},
+body:JSON.stringify({pressure_mbar:+$("#fl_p").value,channel_L_mm:+$("#fl_l").value,
+channel_w_um:+$("#fl_w").value,channel_h_um:+$("#fl_h").value,phase:$("#fl_phase").value})}).then(r=>r.json());
+if(showError("#flowOut",r))return;
+$("#flowOut").innerHTML=`<div class="big" style="margin-top:10px">${r.flow_uL_per_h} µL/h</div>
+<div class="kv"><span>平均流速</span><span>${r.velocity_mm_per_s} mm/s</span></div>
+<div class="kv"><span>通道流阻</span><span>${r.resistance_Pa_s_per_m3} Pa·s/m³</span></div>
+<div class="note">${r.regime_note}</div>`;}
+async function calcPoisson(){const d=await fetch(`/api/poisson?cells=${$("#po_n").value}&vol=${$("#po_v").value}`).then(r=>r.json());
+if(showError("#poOut",d))return;
+$("#poOut").innerHTML=`<div class="grid3" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px">
+<div class="card" style="text-align:center"><div class="big">${(d.required_conc_CFU_per_mL/1e6).toFixed(1)}×10⁶</div><div class="muted">需要浓度 CFU/mL</div></div>
+<div class="card" style="text-align:center"><div class="big">${(d.p_empty*100).toFixed(1)}%</div><div class="muted">空滴率</div></div>
+<div class="card" style="text-align:center"><div class="big">${d.lambda}</div><div class="muted">λ 细胞/滴</div></div></div>`;
+const c=echarts.init($("#poChart"));const ks=Object.keys(d.distribution);
+c.setOption({backgroundColor:"transparent",grid:{left:45,right:15,top:20,bottom:35},
+tooltip:{},xAxis:{type:"category",data:ks,axisLabel:{color:"#8fc4ad"}},
+yAxis:{type:"value",axisLabel:{color:"#8fc4ad"},splitLine:{lineStyle:{color:"rgba(40,80,62,.4)"}}},
+series:[{type:"bar",data:ks.map(k=>d.distribution[k]),itemStyle:{color:"#2dd4a7"}}]});}
+(async()=>{const d=await fetch("/api/droplet/curve").then(r=>r.json());
+const c=echarts.init($("#curveChart"));c.setOption({backgroundColor:"transparent",
+grid:{left:45,right:15,top:20,bottom:40},
+tooltip:{trigger:"axis"},xAxis:{type:"category",data:d["Qd/Qc"],name:"Qd/Qc",axisLabel:{color:"#8fc4ad"}},
+yAxis:{type:"value",name:"液滴直径µm",axisLabel:{color:"#8fc4ad"},splitLine:{lineStyle:{color:"rgba(40,80,62,.4)"}}},
+series:[{type:"line",data:d.diameter_um,smooth:true,itemStyle:{color:"#4da3ff"},areaStyle:{opacity:.15}}]});})();
+async function loadChip(){const l=await fetch("/api/chip/layout").then(r=>r.json());
+const cv=$("#chipCanvas");cv.innerHTML="";const W=cv.clientWidth,H=cv.clientHeight;
+const sx=(W-20)/(l.cols*l.pitch_um/1000),sy=(H-20)/(l.rows*l.pitch_um/1000),s=Math.min(sx,sy);
+l.anchors.forEach(a=>{const d=document.createElement("div");
+d.style.cssText=`position:absolute;left:${10+a.col*l.pitch_um/1000*s}px;top:${10+a.row*l.pitch_um/1000*s}px;
+width:${l.anchor_d_um/1000*s}px;height:${l.anchor_d_um/1000*s}px;border-radius:50%;
+border:2px solid ${a.id.endsWith("1")||a.id.endsWith("2")?"#ffb454":"#2dd4a7"};opacity:.85;background:rgba(45,212,167,.08)`;
+d.title=`${a.id}（行${a.row+1}列${a.col+1}）`;cv.appendChild(d);});
+$("#chipStats").innerHTML=`阵列 ${l.rows}×${l.cols}（${l.anchors.length}位）· 锚坑Ø${l.anchor_d_um}µm/深${l.anchor_depth_um}µm · 间距${l.pitch_um}µm · 阵列区 ${l.array_w_mm}×${l.array_h_mm}mm · 预计灌注 ${l.fill_time_min}min`;
+const m=await fetch("/api/chip/mask").then(r=>r.json());
+$("#maskTable").innerHTML=m.mask_parameters.map(r=>`<tr><th style="width:120px">${r["层"]}</th><td><b>${r["厚度_um"]}</b> µm — ${r["结构"]}</td></tr>`).join("");}
+function downloadLayout(){window.open("/api/chip/layoutv2");}
+async function loadGantt(){const w=await fetch("/api/workflow").then(r=>r.json());
+$("#timingNote").textContent=w.timing_note||"";
+const c=echarts.init($("#ganttChart"));const phases=w.steps.map(s=>s.phase);
+c.setOption({backgroundColor:"transparent",grid:{left:170,right:30,top:20,bottom:40},
+tooltip:{formatter:p=>`${p.name}<br>开始 ${p.value[0]}min · 时长 ${p.value[1]-p.value[0]}min`},
+xAxis:{type:"value",name:"分钟",axisLabel:{color:"#8fc4ad"}},
+yAxis:{type:"category",data:phases,axisLabel:{color:"#8fc4ad"}},
+series:[{type:"custom",renderItem:(params,api)=>{const start=api.coord([api.value(0),params.dataIndex]);
+const end=api.coord([api.value(1),params.dataIndex]);const h=Math.min(api.size([0,1])[1]*0.6,18);
+return{type:"rect",shape:{x:start[0],y:start[1]-h/2,width:Math.max(end[0]-start[0],3),height:h},
+style:{fill:"#2dd4a7",opacity:.85}};},
+encode:{x:[0,1],y:0},data:w.steps.map(s=>[s.start_min,s.start_min+s.dur_min])}]});}
+async function loadBom(){const b=await fetch("/api/bom").then(r=>r.json());
+$("#bomBody").innerHTML=b.batches.map(bt=>`<h3>${bt.batch} · <span class="badge ${bt.status.includes("待")?"bY":"bG"}">${bt.status}</span></h3>
+<table><tr><th>物品</th><th>预算</th><th>渠道</th></tr>${bt.items.map(i=>`<tr><td>${i.name}</td><td>${i.cost}</td><td>${i.channel}</td></tr>`).join("")}</table>`).join("")
++`<div class="note">${b.budget_note}</div>`;}
+calcStep();calcFF();calcFlow();calcPoisson();
+</script>
+</body>
+</html>

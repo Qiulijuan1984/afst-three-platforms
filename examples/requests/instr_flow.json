@@ -1,0 +1,7 @@
+{
+  "pressure_mbar": 50,
+  "channel_L_mm": 30,
+  "channel_w_um": 120,
+  "channel_h_um": 60,
+  "phase": "RPMI"
+}

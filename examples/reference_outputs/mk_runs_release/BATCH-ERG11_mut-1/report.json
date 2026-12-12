@@ -1,0 +1,418 @@
+{
+  "report_version": "v0.1-research",
+  "generated_at": "2026-12-11T11:00:19",
+  "sample_id": "BATCH-ERG11_mut-1",
+  "species": "C_albicans",
+  "strain": {
+    "mechanism": "ERG11_mut",
+    "seed": 168
+  },
+  "chip_qc": {
+    "n_frame0": 24,
+    "n_frameT": 105,
+    "count_curve": [
+      24,
+      24,
+      35,
+      37,
+      38,
+      40,
+      46,
+      51,
+      50,
+      67,
+      68,
+      74,
+      85,
+      96,
+      101,
+      105
+    ],
+    "detect_total_curve": [
+      27,
+      25,
+      36,
+      37,
+      38,
+      40,
+      51,
+      52,
+      50,
+      71,
+      75,
+      78,
+      91,
+      99,
+      105,
+      110
+    ],
+    "ghost_curve": [
+      3,
+      1,
+      1,
+      0,
+      0,
+      0,
+      5,
+      1,
+      0,
+      4,
+      7,
+      4,
+      6,
+      3,
+      4,
+      5
+    ],
+    "ghost_frac_last": 0.045454545454545456,
+    "seed_too_sparse": false,
+    "growth_failed": false,
+    "excess_ghost": false,
+    "pass": true,
+    "flags": []
+  },
+  "tracking_qc": {
+    "n_tracks": 134,
+    "n_founders": 72,
+    "n_founders_stable": 29,
+    "short_track_frac": 0.1791044776119403,
+    "id_consistency": 0.4027777777777778,
+    "n_new_buds": 62
+  },
+  "drugs": {
+    "fluconazole": {
+      "mic": 64.0,
+      "mic_text": "64",
+      "callable": true,
+      "bound": null,
+      "mic_rule": 64.0,
+      "mic_fit": 56.301861059367425,
+      "interpretation": "R",
+      "ladder": [
+        0.25,
+        0.5,
+        1.0,
+        2.0,
+        4.0,
+        8.0,
+        16.0,
+        32.0,
+        64.0,
+        128.0
+      ],
+      "inhibition": [
+        -0.02,
+        -0.022,
+        -0.009,
+        -0.02,
+        0.009,
+        0.03,
+        0.154,
+        0.283,
+        0.549,
+        0.665
+      ],
+      "concordant": "True",
+      "review": false,
+      "uq": {
+        "mic_lo": 32.0,
+        "mic_hi": 64.0,
+        "confidence": "review",
+        "review": true,
+        "n_boot": 40,
+        "uncertain_concs": [
+          32.0
+        ],
+        "inhibition_ci": {
+          "128": [
+            0.7739843503276634,
+            0.8074345641708452
+          ],
+          "64": [
+            0.5123256913435079,
+            0.8121902970385363
+          ],
+          "32": [
+            -0.2,
+            0.7054437983075107
+          ]
+        },
+        "interval_status": "expanded_to_crossing_concentrations",
+        "degenerate_concs": [],
+        "data_warnings": []
+      },
+      "mic_early_2h": 128.0
+    },
+    "micafungin": {
+      "mic": 0.008,
+      "mic_text": "0.008",
+      "callable": true,
+      "bound": null,
+      "mic_rule": 0.008,
+      "mic_fit": null,
+      "interpretation": "S",
+      "ladder": [
+        0.008,
+        0.015,
+        0.03,
+        0.06,
+        0.125,
+        0.25,
+        0.5,
+        1.0,
+        2.0,
+        4.0
+      ],
+      "inhibition": [
+        0.615,
+        0.704,
+        0.882,
+        0.882,
+        0.882,
+        0.882,
+        0.882,
+        0.882,
+        0.882,
+        0.882
+      ],
+      "concordant": true,
+      "review": false,
+      "uq": {
+        "mic_lo": 0.008,
+        "mic_hi": 0.008,
+        "confidence": "review",
+        "review": true,
+        "n_boot": 40,
+        "uncertain_concs": [
+          0.008
+        ],
+        "inhibition_ci": {
+          "0.015": [
+            0.6877841017653069,
+            0.7975166548977326
+          ],
+          "0.008": [
+            -0.2,
+            0.7536739098396058
+          ]
+        },
+        "interval_status": "mic_only_threshold_crossing",
+        "degenerate_concs": [],
+        "data_warnings": []
+      },
+      "mic_early_2h": 0.015
+    },
+    "amphotericin_b": {
+      "mic": 0.25,
+      "mic_text": "0.25",
+      "callable": true,
+      "bound": null,
+      "mic_rule": 0.25,
+      "mic_fit": 0.19185055344735258,
+      "interpretation": "NoBP",
+      "ladder": [
+        0.03,
+        0.06,
+        0.125,
+        0.25,
+        0.5,
+        1.0,
+        2.0,
+        4.0,
+        8.0
+      ],
+      "inhibition": [
+        0.229,
+        0.276,
+        0.365,
+        0.583,
+        0.793,
+        0.961,
+        0.961,
+        0.961,
+        0.941
+      ],
+      "concordant": "True",
+      "review": false,
+      "uq": {
+        "mic_lo": 0.125,
+        "mic_hi": 0.25,
+        "confidence": "review",
+        "review": true,
+        "n_boot": 40,
+        "uncertain_concs": [
+          0.125
+        ],
+        "inhibition_ci": {
+          "0.5": [
+            0.7720900788733086,
+            0.7720900788733086
+          ],
+          "0.25": [
+            0.7586300213148882,
+            0.803456809146667
+          ],
+          "0.125": [
+            -0.2,
+            0.7319125521758203
+          ]
+        },
+        "interval_status": "expanded_to_crossing_concentrations",
+        "degenerate_concs": [
+          0.5
+        ],
+        "data_warnings": []
+      },
+      "mic_early_2h": 0.25
+    }
+  },
+  "mechanism": {
+    "prediction": "ERG11_mut",
+    "confidence": "high",
+    "proba": {
+      "ERG11_mut": 1.0,
+      "ERG11_overexp": 0.0,
+      "MDR": 0.0,
+      "WT": 0.0,
+      "efflux_CDR": 0.0,
+      "FKS_mut": 0.0
+    },
+    "proba_full": {
+      "ERG11_mut": 0.999985420262324,
+      "ERG11_overexp": 3.912897138904268e-06,
+      "FKS_mut": 2.051845031511402e-06,
+      "MDR": 3.3407394745537896e-06,
+      "WT": 3.1759048932979153e-06,
+      "efflux_CDR": 2.0983511378728596e-06
+    },
+    "rules": [
+      "氟康唑亚MIC浓度全程无应激形态（平滑右移）→ 靶酶突变特征"
+    ],
+    "needs_review": false,
+    "vote_tie": false
+  },
+  "pkpd": {
+    "fluconazole": {
+      "primary": "氟康唑即使最高候选剂量未达 AUC/MIC 靶 → 建议换药/联用（见 MIC 报告）",
+      "options": [
+        {
+          "regimen": "400 mg q24h IV",
+          "metric": "AUC24/MIC",
+          "value": 6.5,
+          "target": ">= 25",
+          "attained": false,
+          "note": "AUC24=414 mg·h/L"
+        },
+        {
+          "regimen": "600 mg q24h IV",
+          "metric": "AUC24/MIC",
+          "value": 9.7,
+          "target": ">= 25",
+          "attained": false,
+          "note": "AUC24=621 mg·h/L"
+        },
+        {
+          "regimen": "800 mg q24h IV",
+          "metric": "AUC24/MIC",
+          "value": 12.9,
+          "target": ">= 25",
+          "attained": false,
+          "note": "AUC24=828 mg·h/L"
+        }
+      ],
+      "cautions": [
+        "MIC ≥16 µg/mL：氟康唑单药达标困难，按指南切换棘白菌素",
+        "研究演示用途，非临床处方依据；用药决策由临床医师终审"
+      ]
+    },
+    "micafungin": {
+      "primary": "米卡芬净 100 mg q24h IV",
+      "options": [
+        {
+          "regimen": "100 mg q24h IV",
+          "metric": "Cmax/MIC",
+          "value": 1250.0,
+          "target": ">= 10",
+          "attained": true,
+          "note": "Cmax≈10.0 mg/L（线性近似）"
+        },
+        {
+          "regimen": "150 mg q24h IV",
+          "metric": "Cmax/MIC",
+          "value": 1875.0,
+          "target": ">= 10",
+          "attained": true,
+          "note": "Cmax≈15.0 mg/L（线性近似）"
+        }
+      ],
+      "cautions": [
+        "Cmax/MIC≥10 为群体启发式靶（总药），非官方折点"
+      ]
+    },
+    "amphotericin_b": {
+      "primary": "两性霉素B脂质体 3 mg/kg q24h（杀菌剂，肾功能监测）",
+      "options": [
+        {
+          "regimen": "210 mg (3 mg/kg) q24h IV",
+          "metric": "-",
+          "value": 0.0,
+          "target": "-",
+          "attained": true,
+          "note": "3 mg/kg 标准，5 mg/kg 难治/脑膜炎"
+        },
+        {
+          "regimen": "350 mg (5 mg/kg) q24h IV",
+          "metric": "-",
+          "value": 0.0,
+          "target": "-",
+          "attained": true,
+          "note": "3 mg/kg 标准，5 mg/kg 难治/脑膜炎"
+        }
+      ],
+      "cautions": [
+        "脂质体制剂不需常规肾剂量调整，但需监测肾功能/电解质"
+      ]
+    }
+  },
+  "disclaimer": "科研原型仿真输出，不可用于临床决策",
+  "ground_truth": {
+    "mechanism": "ERG11_mut",
+    "mic_truth": {
+      "fluconazole": 64.0,
+      "micafungin": 0.015,
+      "amphotericin_b": 0.25
+    },
+    "mic_eval": {
+      "fluconazole": {
+        "ea": true,
+        "ca": true,
+        "category_agree": true,
+        "callable": true,
+        "censored": false,
+        "log2_dev": 0.0
+      },
+      "micafungin": {
+        "ea": true,
+        "ca": false,
+        "category_agree": true,
+        "callable": true,
+        "censored": false,
+        "log2_dev": -0.9068905956085187
+      },
+      "amphotericin_b": {
+        "ea": true,
+        "ca": true,
+        "category_agree": true,
+        "callable": true,
+        "censored": false,
+        "log2_dev": 0.0
+      }
+    },
+    "mechanism_correct": true,
+    "early_agree": {
+      "fluconazole": true,
+      "micafungin": true,
+      "amphotericin_b": true
+    }
+  }
+}

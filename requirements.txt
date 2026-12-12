@@ -1,0 +1,12 @@
+# Exact versions used for the recorded verification (Python 3.13.16).
+numpy==2.5.5
+scipy==1.18.1
+scikit-learn==1.9.1
+fastapi==0.165.2
+starlette==1.10.0
+pydantic==2.14.4
+uvicorn==0.56.0
+pytest==9.2.0
+httpx==0.29.0
+pillow==13.0.0
+# PyTorch is optional and is not required by the main pipeline or these tests.

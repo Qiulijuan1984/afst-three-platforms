@@ -1,0 +1,13 @@
+# Template only: rename to CITATION.cff after replacing every placeholder.
+cff-version: 1.2.0
+message: "If you use this software, please cite the associated paper and software release."
+title: "<CONFIRMED SOFTWARE TITLE>"
+type: software
+authors:
+  - family-names: "<CONFIRMED FAMILY NAME>"
+    given-names: "<CONFIRMED GIVEN NAMES>"
+version: "<CONFIRMED RELEASE VERSION>"
+date-released: "<YYYY-MM-DD>"
+url: "<CONFIRMED REPOSITORY URL>"
+doi: "<CONFIRMED SOFTWARE DOI, IF ASSIGNED>"
+license: "<CONFIRMED SPDX LICENSE IDENTIFIER>"

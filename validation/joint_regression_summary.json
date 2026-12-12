@@ -1,0 +1,161 @@
+{
+  "date": "2026-12-11",
+  "status": "PASS",
+  "mode": "full",
+  "python": "3.13.16",
+  "dependency_versions": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "fastapi": "0.165.2",
+    "starlette": "1.10.0",
+    "pydantic": "2.14.4",
+    "uvicorn": "0.56.0",
+    "pytest": "9.2.0",
+    "httpx": "0.29.0",
+    "pillow": "13.0.0"
+  },
+  "unit_tests": {
+    "mk": 32,
+    "hm": 16,
+    "instr": 42
+  },
+  "mk": {
+    "n_runs": 18,
+    "n_drug_calls": 54,
+    "essential_agreement": {
+      "n": 53,
+      "total": 54,
+      "fraction": 0.9814814814814815
+    },
+    "mean_absolute_log2_deviation": 0.38858834075311943,
+    "exact_mic_agreement": {
+      "n": 27,
+      "total": 48,
+      "fraction": 0.5625
+    },
+    "category_agreement": {
+      "n": 44,
+      "total": 48,
+      "fraction": 0.9166666666666666
+    },
+    "early_2h_agreement": {
+      "n": 48,
+      "total": 48,
+      "fraction": 1.0
+    },
+    "mechanism_accuracy": {
+      "n": 15,
+      "total": 18,
+      "fraction": 0.8333333333333334
+    },
+    "mechanism_review": {
+      "n": 4,
+      "total": 18
+    },
+    "callable": 48,
+    "censored": 6,
+    "uq_nonzero_width": {
+      "n": 35,
+      "total": 48
+    },
+    "uq_review": 40,
+    "reference_mismatches": [],
+    "reference_batches": 18,
+    "runtime_seconds_per_batch": {
+      "min": 29.2,
+      "max": 37.8,
+      "mean": 32.01111111111111
+    },
+    "web_direct_equal_except_generated_at": true
+  },
+  "hm": {
+    "module_pk_only": true,
+    "invalid_module_http": 422,
+    "invalid_weight_http": 422,
+    "batch_status": "incomplete",
+    "fluconazole": {
+      "consistent": 6,
+      "inconsistent": 0,
+      "unquantifiable": 0,
+      "quantifiable": 6,
+      "consistency_among_quantifiable": 1.0
+    },
+    "micafungin": {
+      "consistent": 4,
+      "inconsistent": 0,
+      "unquantifiable": 2,
+      "quantifiable": 4,
+      "consistency_among_quantifiable": 1.0
+    },
+    "web_cli_pk_equal": true,
+    "wt_seed42_micafungin": {
+      "truth_mic": 0.06,
+      "shift_index": 16.0,
+      "log_change_48h": 4.022474767690194
+    }
+  },
+  "instr": {
+    "nominal_http": {
+      "step": 200,
+      "ff": 200,
+      "flow": 200,
+      "poisson": 200,
+      "layout": 200,
+      "mask": 200,
+      "workflow": 200,
+      "bom": 200,
+      "curve_step": 200,
+      "curve_ff": 200,
+      "layoutv2": 200
+    },
+    "boundaries_http": {
+      "step_zero_depth": 422,
+      "step_negative_depth": 422,
+      "ff_zero_qc": 422,
+      "ff_negative_qd": 422,
+      "ff_unknown_phase": 422,
+      "flow_zero_height": 422,
+      "flow_bad_geometry": 422,
+      "flow_unknown_phase": 422,
+      "poisson_zero_volume": 422,
+      "poisson_negative_cells": 422,
+      "curve_unknown_type": 422
+    },
+    "reynolds_number": 4.871111,
+    "step_diameter_um": 132.0,
+    "step_volume_nL": 1.2043,
+    "ff_diameter_um": 85.2,
+    "ff_volume_nL": 0.324,
+    "flow_uL_per_h": 1183.68,
+    "layout_status": "pending_scientific_confirmation",
+    "timing_status": "pending_scientific_confirmation",
+    "workflow_total_min": 252.0,
+    "layout_to_mk_schema_readable": true,
+    "mk_layout_read": {
+      "n_chambers": 32,
+      "drugs": [
+        "amphotericin_b",
+        "fluconazole",
+        "micafungin"
+      ],
+      "n_frames": 16,
+      "interval_min": 15.0
+    }
+  },
+  "web_roots": {
+    "MK": {
+      "http": 200,
+      "html": true
+    },
+    "HM": {
+      "http": 200,
+      "html": true
+    },
+    "INSTR": {
+      "http": 200,
+      "html": true
+    }
+  },
+  "scope": "Research simulation and software engineering verification; not clinical or physical-instrument validation."
+}

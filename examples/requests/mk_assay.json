@@ -1,0 +1,8 @@
+{
+  "mechanism": "WT",
+  "species": "C_albicans",
+  "seed": 42,
+  "weight_kg": 70,
+  "crcl": 90,
+  "critically_ill": false
+}
