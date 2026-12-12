@@ -1,0 +1,15 @@
+{
+  "title": "afst-three-platforms: three-platform digital twins for AI-driven antifungal susceptibility testing",
+  "description": "Research code for a digital-twin-first antifungal susceptibility testing (AFST) workflow. MK (mk_afst): simulated single-cell imaging, segmentation/tracking, morphodynamic features, dual-channel MIC calling, mechanism classification with vote-tie referral, uncertainty, early readout, PK/PD reporting, data lake. HM (hm_afst): serum-shift, dynamic-exposure and neutrophil co-culture simulations. INSTR (instr_afst): droplet/flow calculators, chip-layout and photomask-parameter drafts, workflow orchestration, bill of materials. Research simulation only; not clinical evidence.",
+  "upload_type": "software",
+  "license": "mit",
+  "keywords": [
+    "antifungal susceptibility testing",
+    "digital twin",
+    "interpretable AI",
+    "simulation",
+    "Candida",
+    "sim-to-real"
+  ],
+  "language": "eng"
+}
